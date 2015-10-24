@@ -6,7 +6,7 @@ The precedence of expression operations is the same as the order of the major su
 
 ### 4.1 Primary Expressions
 
-Primary Expressions are identifiers, constants, (**do we have constants in our language?**) strings, or expressions in parentheses. 
+Primary Expressions are identifiers, constants, strings, or expressions in parentheses. 
 
 *primary expressions*:
 
@@ -15,11 +15,7 @@ Primary Expressions are identifiers, constants, (**do we have constants in our l
 * *string*
 * *(expression)*
 
-### 4.2 Pattern Expressions
-
-** not 100% sure what this looks like...**
-
-### 4.3 Postfix Expressions
+### 4.2 Postfix Expressions
 
 Operators in postfix expressions group left to right.
 
@@ -27,66 +23,29 @@ Operators in postfix expressions group left to right.
 
 * *postfix-expression[expression]*
 * *postfix-expression(argument-expression-list)* //arglist is optional
-* *postfix-expression++*
-* *postfix-expression--*
 
-#### 4.3.A Table References
+#### 4.2.A Table References
 
-A postfix expression followed by an expression in square brackets is a postfix expression denoting a subscripted table reference. The expression in square brackets must be a table key of type int or string, the postfix expression must be a table. **The whole expression is of type table, int, string, or double.**
+A postfix expression followed by an expression in square brackets is a postfix expression denoting a subscripted table reference. The expression in square brackets must be a table key of type int or string, the postfix expression must be a table. The whole expression is of type table, int, string, or double (the value of the value associated with the key).
 
-#### 4.3.B Function Calls
-A function call is a postfix expression (function designator) followed by parentheses containing a possibly empty, comma-separated list of assignment expressions which constitute the arguments to the function. **What type is a function?** A declaration for the function must previously exist in scope. 
+#### 4.2.B Function Calls
+A function call is a postfix expression (function designator) followed by parentheses containing a possibly empty, comma-separated list of assignment expressions which constitute the arguments to the function. A declaration for the function must previously exist in scope. 
 
 The term *argument* refers to an expression passed by a function call, the term *parameter* refers to an input object or its identifier received by the function definition. 
 
-**call by value, call by reference? do we make a copy of each argument?**
-
-**can functions be called recursively?**
-
-**can we declare functions without defining them?**
-
-#### 4.3.C Postfix Incrementation
-A postfix expression followed by ++ or -- operator is a postfix expression. The value of the expression is the value of the operand. The expression before and after the operator is applied has to be of type int. The operand is either incremented ++ or decremented -- by 1. 
-
-**do we want postfix expressions**
-
-**unrelated, but boolean values?**
-
-### 4.4 Unary Operators
+### 4.3 Unary Operators
 
 Expressions with unary operators group right to left.
 
 *unary expression*:
 
-* ++*unary expression*
-* --*unary expression*
 * *unary-operator cast-expression*
 
 *unary-operator: -*
 
-#### 4.4.A Prefix Incrementation 
-
-A unary expression following a ++ or -- operator is a unary expression. The value of the expression is the value of the operand incremented ++ or decremented -- by 1. The expression before and after the operator is applied has to be of type int.
-
-#### 4.4.B Unary Minus Operator 
+#### 4.3.A Unary Minus Operator 
 
 The operand of the unary - operator must be of type int or double, and the result is the negative of its operand. An integral operand undergoes integral promotion. The type of the result is the type of the promoted operand. 
-
-**signed types?**
-
-### 4.5 Casts
-
-A unary expression preceded by the parenthesized name of a type causes conversion of the value of the expression to the named type.
-
-*cast-expression*:
-
-* (type-name) cast-expression 
-
-**the type of casts allowed are described in **
-
-**functions provided for casts are**
-
-**are we going to support this...? we have functions**
 
 ### 4.6 Multiplicative Operators
 
@@ -98,8 +57,6 @@ The multiplicative operators \*, /, and % group left-to-right.
 * *multiplicative-expression / cast-expression*
 * *multiplicative-expression % cast-expression*
 
-**are we supporting modulus**
-
 The operands of \*, /, and % must be of type integer or double. The usual arithmetic conversions are performed on the operands.
 
 The binary * operator denotes multiplication.
@@ -110,8 +67,6 @@ is always true that (a/b)*b + a%b is equal to a. If both operands are non-negati
 ### 4.7 Additive Operators
 
 The additive operators + and - group left-to-right. If the operands have type int or double, the usual arithmetic conversions are performed. 
-
-** are we supporting string concatenation with +?**
 
 *additive-expression:*
 
@@ -125,8 +80,6 @@ The result of the + operator is the sum of the operands. For strings, the sum is
 
 The relational operators group left-to-right. a<b<c is parsed as(a<b)<c, and evaluates to either 0 or 1.
 
-**do we have boolean values? does it evaluate to 0 or 1 or T/F?**
-
 *relational-expression:*
 
 * *shift-expression*
@@ -136,8 +89,6 @@ The relational operators group left-to-right. a<b<c is parsed as(a<b)<c, and eva
 * *relational-expression >= shift-expression*
 
 The operators < (less), > (greater), <= (less or equal) and >= (greater or equal) all yield 0 if the specified relation is false and 1 if it is true. The type of the result is int. The usual arithmetic conversions are performed on arithmetic operands. 
-
-**can we compare strings with > < >= =<?**
 
 ### 4.9 Equality Operators
 
@@ -150,11 +101,10 @@ The operators < (less), > (greater), <= (less or equal) and >= (greater or equal
 The == (equal to) and the != (not equal to) operators are analogous to the relational operators except for their lower precedence. (Thus a<b == c<d is 1 whenever a<b and c<d have the
 same truth-value.) 
 
-** can we use these on strings?**
-
 ### 4.10 Logical AND Operators
 
 *logical-AND-expression:*
+
 * *inclusive-OR-expression*
 * *logical-AND-expression && inclusive-OR-expression*
 
@@ -168,6 +118,7 @@ The result is int.
 ### 4.11 Logical OR Operators
 
 *logical-OR-expression:*
+
 * *logical-AND-expression* 
 * *logical-OR-expression || logical-AND-expression*
 
@@ -179,51 +130,9 @@ evaluated, including all side effects; if it is unequal to 0, the value of the e
 The operands must be of type int or double, but don't have to be of the same type.
 The result is int. 
 
+### 4.12 Constant Expressions
 
-
-### 4.12 Conditional Operators
-
-** I removed it. Just do a for loop, don't think we need the ternary '?' operator**
-
-
-### 4.13 Assignment Expressions
-
-There are several assignment operators; all group right-to-left.
-
-*assignment-expression:*
-
-* *conditional-expression*
-* *unary-expression assignment-operator assignment-expression*
-* *assignment-operator:*
-	* one of = *= /= %= += -=
-
-All require a modifiable lvalue as left operand. 
-
-The type of an assignment expression is that of its left
-operand, and the value is the value stored in the left operand after the assignment has taken place.
-
-In the simple assignment with =, the value of the expression replaces that of the object referred to by the lvalue. If both operands have type int/double, the right operand is converted to the type of the left by the assignment
-
-An expression of the form E1 op= E2 is equivalent to E1 = E1 op (E2) except that E1 is evaluated only once. 
-
-### 4.14 Comma Operator
-
-*expression:*
-
-* *assignment-expression*
-* *expression , assignment-expression*
-
-A pair of expressions separated by a comma is evaluated left-to-right. The type and value of the result are the type and value of the right operand. 
-
-All side effects from the evaluation of the left-operand are completed before beginning the evaluation of the right operand.
-
-In contexts where comma is given a special meaning, for example in lists of function arguments and lists of initializers, the required syntactic unit is an assignment expression, so the comma operator appears only in a parenthetical grouping, for example,
- f(a, (t=3, t+2), c) has three arguments, the second of which has the value 5. 
-
-### 4.15 Constant Expressions
-
-**do we need?**
-
+A constant expression is an expression that is just a constant. The type of the constant expression is the type of the constant, the value of the constant expression is the value of the constant.
 
 
 

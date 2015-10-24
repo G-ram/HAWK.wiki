@@ -1,4 +1,4 @@
-# hawk Language Reference Manual 
+# HAWK Language Reference Manual 
 
 ## 4. Expressions
 

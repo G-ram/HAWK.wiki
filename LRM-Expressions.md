@@ -1,4 +1,5 @@
 # HAWK Language Reference Manual
+**Created By: Graham Gobieski, George Yu, Ethan Benjamin, Justin Chang, Jon Adelson**
 
 ## 1. Introduction
 
@@ -274,8 +275,246 @@ inner_html returns the inner html of `this` (the html within a tag) in a css pat
 
 children returns a table of the child elements of `this` in a css pattern. Otherwise, it returns an empty string.
 
+###4.14 Patterns
+Patterns utilize valid Regex or CSS selector syntax and are defined with special offset characters within brackets before an action block in the pattern section of the program. Please see the following sections for a discussion on what a comprises a valid CSS selector and Regex expression.
+
+#####4.14.A CSS Selectors
+HAWK implements a limited syntax of the standard W3 definition of CSS selectors. A CSS selector is used to find a particular element in an HTML document using the handles and operations defined below (please see the CSS and HTML language reference manuals for more). Moreover, a CSS selector pattern must be offset with @ symbols on both sides and be contained within a bracket before an action section.
+
+	[@...@]{
+		/*action*/
+	}
+
+CSS selector operations may be combined, but must follow the law of the descendent, which states that operations following other operations must operate on elements that are children (elements that are contained by parent elements) of the previously found parent element. Valid CSS selector syntax and operations are as follows (all operations adhere to the law of the descendent):
+
+* *\** : selects all elements
+* *\#id* : selects all elements with an id attribute that matches the provided string 
+	* **Example:** `#first-name` will select all elements with attribute `id=“first-name”`
+* *.class* : selects all elements with a class attribute that matches the provided string
+	* **Example**: `.first-name` will select all elements with attribute `class=“first-name”`
+* *element* : selects all elements that have the provided tag name. Please see the HTML language reference manual for a complete list of valid HTML element tags.
+	* **Example**: `p` will select for all paragraph elements
+* *element1 element2* : law of the descendent. This pattern will select for all element2’s that are child elements of element1
+	* **Example**: `div #first-name` will select for all elements with id attribute, `id=“first-name”` that are children of div elements
+* *element1 > element2* : strict law of the descendent. This pattern will select for the elements that are direction children of the parent element. In other words, these children  cannot be grandchildren (elements nested within other elements)
+* *element1 + element2* : selects the immediate child (the one child that is directly below the parent), element2, of the parent element, element1.
+* *element1 ~ element2* : selects every element, element2, that is preceded by element1
+* *[attribute]* : selects all elements with the given attribute. Example: [title] will select all elements with a title attribute
+* *[attribute op value]* : selects all elements that have an attribute with a value that evaluates the expression to true.
+	* *[attribute = value]* : selects elements that have attribute value equal to provided value.
+	* *[attribute ~= value]* : selects elements that have an attribute value that contains provided value.
+	* *[attribute |= value]* : selects elements that have an attribute value that begins with provided value.
+	* *[attribute $= value]* : selects elements that have an attribute value that ends with provided value.
+	* *[attribute \*= value]* : selects elements that have an attribute value that contains provided value.
+
+Please see CSS and HTML language reference manuals for additional explanation of each selector pattern.
+
+#####4.14.A Regex
+HAWK implements a limited version of the standard regex expression syntax of the AWK language. A regex expression is used to find a particular pattern in an text document using the operations defined below (please see the POSIX and AWK language reference manuals for more). Moreover, a regex expression pattern must be offset with / symbols on both sides and be contained within a bracket before an action section.
+
+	[/.../]{
+		/*action*/
+	}
+Regex expression operations may be combined and standard regex expression operator precedence will be assumed (see POSIX reference manual and note the order of the operators below) or order may be defined using parentheses. Below are a description of the operators implemented:
+
+* *‘c’* : represents a single character.
+* *_* : represents any character. 
+* *eof* : represents the end of file character.
+* *“string”* : represents a literal string of characters.
+* *‘a’ - ‘z’* : represents a range of characters. Must be contained within a pair of brackets.
+* *[‘b’ ‘c’]* : evaluates to true if current character matches any character provided within brackets.
+* *^* : compliments a set of characters.
+* *(pattern)* : evaluates pattern inside parentheses before patterns outsides. Parentheses suggest an order of evaluation.
+* *pattern\** : represents the kleene closure of a pattern with zero or more of the pattern present.
+* *pattern+* : represents the kleene closure of a pattern with one or more of the pattern present.
+* *pattern?* : represents a pattern that is optional.
+* *pattern1 pattern2* : represents a pattern followed by a pattern.
+* *pattern1 | pattern2* : represents either pattern1 or pattern2
+
+Please see the POSIX and AWK language reference manuals for additional explanation of each regex expression operator.
+
+##5. Declarators
+Declarations give a specific meaning to each identifier.
+
+declaration:
+
+* declarator
+
+declarator:
+
+* identifier = expression
+* identifier(arg-list) compound-statement
+
+For identifier = expression, the type of identifier is the result of the
+expression on the RHS. If this identifier is later used in an expression,
+it yields a type that is the same as when it was created. You must initialize
+a variable when you create it.
+
+###5.1 Function Declarators###
+
+identifier(arg1, arg2, ..., argn) compound-statement
+
+The type of identifier(arg1, arg2, ..., argn) is the type of the expression
+in the return statement. The types of arg1, arg2, ..., argn are inferred 
+within the compound-statement. The names of arg1, arg2, ..., argn must be 
+valid HAWK identifiers. 
+
+All arguments to a function are call-by-value. When tables are passed as 
+arguments, the reference to the table is passed by value. See the Syntax
+Section for more information.
+
+##6. Statements
+Statements are executed in sequence.
+
+Statement:
+
+* expression-statement
+* assignment-statement
+* compound-statement
+* conditional-statement
+* while-statement
+* return-statement
+* pattern-statement
+* BEGIN statement
+* END statement
+
+###6.1 Expression Statements
+*expression-statement:*
+
+* expression	
+
+Expression statements will typically be a function call but can 
+be any arbitrary expression. 
+
+###6.2 Assignment Statement
+
+*assignment-statement:*
+
+* *identifier = expression*
+
+Assignment statements are used to declare a variable or they
+can be used to update the value of a variable that already exists. 
+
+###6.3 Compound Statements
+
+*compound-statement:*
+
+* *statement-list*
+
+*statement-list:*
+
+* *{statement}*
+* *{statement; statement-list}*
+
+Compound statements are used to write several statements when 
+one statement is expected. 
+
+###6.4 Conditional Statement
+
+*conditional-statement:*
+
+* *if (expression) compound-statement*
+* *if (expression) compound-statement else compound-statement*
+
+The first substatement is executed if the expression is not
+equal to zero, otherwise the second statement is executed. 
+The second statement can either be another Conditional Statement
+or a Compound Statement. 
+
+###6.5 while Statement
+
+*while-statement:*
+
+* *while (expression) compound-statement*
+
+The compound-statement is executed until the expression is not
+equal to 0. 
+
+###6.6 return Statement
+
+*return-statement:*
+
+* *return expression*
+
+Return statements are only used within function bodies. 
+
+###6.7 Pattern Statement
+
+*pattern-statement:*
+
+* *pattern-expression compound-statement*
+
+Pattern is a pattern to match against and the compound-statement is executed 
+each time that the patern is matched. Refer to Expressions and Program Structure sections for additional information.
+
+###6.8 BEGIN Statement
+
+*BEGIN compound-statement*
+
+Refer to Expressions section for additional information.
+
+###6.9 END Statement
+
+*END compound-statement*
+
+Refer to Program Structure section for additional information.
 
 
+##7. Program Structure
+
+###7.1 General Structure
+
+All programs must contain three sections: a begin section, a pattern section, and an end section. Programs must contain these in the order given and may not have more than one begin or end section. Following are a syntactic outline of such a structure and descriptions of each section.
+
+	BEGIN{
+		/*action*/
+	}
+	[/*pattern*/]{
+		/*action*/
+	}
+	END{
+		/*action*/
+	}
+
+####7.1.A Begin Section
+This section is executed first. Functions and variables may be declared in this section and defined and made available to other sections. In other words, variables and functions defined in this section are visible in the pattern and end sections. The section may be empty and all normal syntax previously defined should be followed. 
+
+####7.1.B Pattern Section
+This section is executed in the order and has one or more pattern blocks that begin with a CSS or Regex expression in brackets and are followed by an optional-empty action. The patterns must align with the syntax provided in the following pattern sections. The action will be executed after each instance of such pattern has been found in the given file. The action block should contain normal syntax previously defined. Functions may not be defined in this section nor can patterns be nested. Relevant information returned by the pattern match can be accessed using the `this` keyword data structure. See below for further information on access to this structure.
+
+#####*this*: 
+A table of relevant objects returned by the pattern. Objects may be of type string, int, double, or table and can be accessed using the index operator this[i]. Moreover the this data structure has the following standard elements:
+
+* `this["id"]`: return id of the found element
+* `this["class"]`: return the class(es) of the found element
+* `this["handle"]`: return a handle that references the found element. This is read-only.
+* `this[/*custom attribute*/]`: return a custom attribute of the found element. This may not exist.
 
 
+####7.1.C End Section
+This section is executed last after all pattern sections have been executed, this section may have include new functions and variables as well as references to previously defined (in begin or pattern sections) functions and variables. New functions and variable only are visible in the end section and normal syntax previously defined should be implemented.
 
+##8. Grammar
+
+##9. References
+The following are helpful references that may have been previously refered to in above sections.
+###9.1 AWK Language Reference Manual
+HAWK was inspired by AWK and, as such, the AWK LRM is a good way to start to understand the structure and syntax of HAWK programs.
+[http://www.gnu.org/software/gawk/manual/gawk.html](http://www.gnu.org/software/gawk/manual/gawk.html)
+
+###9.2 C Language Reference Manual
+HAWK grammar and syntax is very similar to C. See the C LRM as further reference material.
+
+See *The C Programming Language 2nd Edition* by Brian Kernighan and Dennis Ritchie
+
+###9.3 CSS Reference Manual
+HAWK implements a limited set of CSS selectors. See the CSS reference manual for a fuller explanation of the implemented selectors.
+[https://developer.mozilla.org/en-US/docs/Web/CSS/Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference)
+
+###9.4 LUA Language Reference Manual
+HAWK tables take inspiration from Lua tables. See the Lua LRM as further reference material.
+[http://www.lua.org/manual/5.3/](http://www.lua.org/manual/5.3/)
+
+###9.5 POSIX Reference Manual
+HAWK implements a limited set of Regex expressions. Regex operators are further defined in the POSIX reference manual.
+[https://www.gnu.org/software/guile/manual/html_node/POSIX.html](https://www.gnu.org/software/guile/manual/html_node/POSIX.html)

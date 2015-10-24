@@ -1,4 +1,8 @@
-# HAWK Language Reference Manual 
+# HAWK Language Reference Manual
+
+## 1. Introduction
+
+HAWK is a programming language designed for web-scraping. The language takes its inspiration from AWK, using the same (pattern, action) model to manipulate HTML as opposed to text documents. The HAWK compiler compiles code to Java code, which is compiled to Java Bytecode, and then run on a Java Virtual Machine.
 
 ## 2. Lexical Conventions
 

@@ -495,11 +495,13 @@ A table of relevant objects returned by the pattern. Objects may be of type stri
 This section is executed last after all pattern sections have been executed, this section may have include new functions and variables as well as references to previously defined (in begin or pattern sections) functions and variables. New functions and variable only are visible in the end section and normal syntax previously defined should be implemented.
 
 ##8. Grammar
+The following formalises the grammar of the HAWK language:
 
 ##9. References
 The following are helpful references that may have been previously refered to in above sections.
 ###9.1 AWK Language Reference Manual
 HAWK was inspired by AWK and, as such, the AWK LRM is a good way to start to understand the structure and syntax of HAWK programs.
+
 [http://www.gnu.org/software/gawk/manual/gawk.html](http://www.gnu.org/software/gawk/manual/gawk.html)
 
 ###9.2 C Language Reference Manual
@@ -509,14 +511,17 @@ See *The C Programming Language 2nd Edition* by Brian Kernighan and Dennis Ritch
 
 ###9.3 CSS Reference Manual
 HAWK implements a limited set of CSS selectors. See the CSS reference manual for a fuller explanation of the implemented selectors.
+
 [https://developer.mozilla.org/en-US/docs/Web/CSS/Reference](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference)
 
 ###9.4 LUA Language Reference Manual
 HAWK tables take inspiration from Lua tables. See the Lua LRM as further reference material.
+
 [http://www.lua.org/manual/5.3/](http://www.lua.org/manual/5.3/)
 
 ###9.5 POSIX Reference Manual
 HAWK implements a limited set of Regex expressions. Regex operators are further defined in the POSIX reference manual.
+
 [https://www.gnu.org/software/guile/manual/html_node/POSIX.html](https://www.gnu.org/software/guile/manual/html_node/POSIX.html)
 
 

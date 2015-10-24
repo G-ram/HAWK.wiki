@@ -66,17 +66,63 @@ A table literal is a comma-separated sequence delimited by curly braces. The com
 * A sequence of values of any type—there can be different types in this sequence. This generates a table where the values are keyed in sequential order from the integer 0 to sequence length-1. 
 * A sequence of key-value pairs written in the form key : val. As before, values can vary within a table. Keys are restricted to integer or string types, and a table can be keyed by either integers or by strings, but not both.
 
-### 2.6 Patterns
+###2.6 Patterns
+Patterns utilize valid Regex or CSS selector syntax and are defined with special offset characters within brackets before an action block in the pattern section of the program. Please see the following sections for a discussion on what a comprises a valid CSS selector and Regex expression.
 
-HAWK uses two types of patterns: regular expressions (regex) and CSS selectors.
+####2.6.A CSS Selectors
+HAWK implements a limited syntax of the standard W3 definition of CSS selectors. A CSS selector is used to find a particular element in an HTML document using the handles and operations defined below (please see the CSS and HTML language reference manuals for more). Moreover, a CSS selector pattern must be offset with @ symbols on both sides and be contained within a bracket before an action section.
 
-#### 2.6.A Regular Expressions
+	[@...@]{
+		/*action*/
+	}
 
-Regular expressions are delimited by a pair of backslashes, in the form \regex\. For more information on what forms regular expressions can take, refer to Section **REPLACE GRAHAM!!!!**.
+CSS selector operations may be combined, but must follow the law of the descendent, which states that operations following other operations must operate on elements that are children (elements that are contained by parent elements) of the previously found parent element. Valid CSS selector syntax and operations are as follows (all operations adhere to the law of the descendent):
 
-#### 2.6.B CSS Selectors
+* *\** : selects all elements
+* *\#id* : selects all elements with an id attribute that matches the provided string 
+	* **Example:** `#first-name` will select all elements with attribute `id=“first-name”`
+* *.class* : selects all elements with a class attribute that matches the provided string
+	* **Example**: `.first-name` will select all elements with attribute `class=“first-name”`
+* *element* : selects all elements that have the provided tag name. Please see the HTML language reference manual for a complete list of valid HTML element tags.
+	* **Example**: `p` will select for all paragraph elements
+* *element1 element2* : law of the descendent. This pattern will select for all element2’s that are child elements of element1
+	* **Example**: `div #first-name` will select for all elements with id attribute, `id=“first-name”` that are children of div elements
+* *element1 > element2* : strict law of the descendent. This pattern will select for the elements that are direction children of the parent element. In other words, these children  cannot be grandchildren (elements nested within other elements)
+* *element1 + element2* : selects the immediate child (the one child that is directly below the parent), element2, of the parent element, element1.
+* *element1 ~ element2* : selects every element, element2, that is preceded by element1
+* *[attribute]* : selects all elements with the given attribute. Example: [title] will select all elements with a title attribute
+* *[attribute op value]* : selects all elements that have an attribute with a value that evaluates the expression to true.
+	* *[attribute = value]* : selects elements that have attribute value equal to provided value.
+	* *[attribute ~= value]* : selects elements that have an attribute value that contains provided value.
+	* *[attribute |= value]* : selects elements that have an attribute value that begins with provided value.
+	* *[attribute $= value]* : selects elements that have an attribute value that ends with provided value.
+	* *[attribute \*= value]* : selects elements that have an attribute value that contains provided value.
 
-CSS selectors are delimited by a pair of at signs (@), in the form @selector@. For more information on the different types of CSS selectors, please visit https://developer.mozilla.org/en-US/docs/Web/CSS/Reference#Selectors.   
+Please see CSS and HTML language reference manuals for additional explanation of each selector pattern.
+
+####2.6.A Regex
+HAWK implements a limited version of the standard regex expression syntax of the AWK language. A regex expression is used to find a particular pattern in an text document using the operations defined below (please see the POSIX and AWK language reference manuals for more). Moreover, a regex expression pattern must be offset with / symbols on both sides and be contained within a bracket before an action section.
+
+	[/.../]{
+		/*action*/
+	}
+Regex expression operations may be combined and standard regex expression operator precedence will be assumed (see POSIX reference manual and note the order of the operators below) or order may be defined using parentheses. Below are a description of the operators implemented:
+
+* *‘c’* : represents a single character.
+* *_* : represents any character. 
+* *eof* : represents the end of file character.
+* *“string”* : represents a literal string of characters.
+* *‘a’ - ‘z’* : represents a range of characters. Must be contained within a pair of brackets.
+* *[‘b’ ‘c’]* : evaluates to true if current character matches any character provided within brackets.
+* *^* : compliments a set of characters.
+* *(pattern)* : evaluates pattern inside parentheses before patterns outsides. Parentheses suggest an order of evaluation.
+* *pattern\** : represents the kleene closure of a pattern with zero or more of the pattern present.
+* *pattern+* : represents the kleene closure of a pattern with one or more of the pattern present.
+* *pattern?* : represents a pattern that is optional.
+* *pattern1 pattern2* : represents a pattern followed by a pattern.
+* *pattern1 | pattern2* : represents either pattern1 or pattern2
+
+Please see the POSIX and AWK language reference manuals for additional explanation of each regex expression operator.
 
 ## 3. Syntax Notation
 
@@ -257,81 +303,6 @@ The result is int.
 ### 4.12 Constant Expressions
 
 A constant expression is an expression that is just a constant. The type of the constant expression is the type of the constant, the value of the constant expression is the value of the constant.
-
-### 4.13 Reserved Functions
-
-The reserved functions in HAWK are the following:
-
-* open
-* print
-* inner_html
-* children
-
-open takes a full file path as a string and sets the context of the file operated on in the program.
-
-print takes a table, int, double, or string, automatically converts them to string, and prints them to the standard output.
-
-inner_html returns the inner html of `this` (the html within a tag) in a css pattern. Otherwise it returns an empty string.
-
-children returns a table of the child elements of `this` in a css pattern. Otherwise, it returns an empty string.
-
-###4.14 Patterns
-Patterns utilize valid Regex or CSS selector syntax and are defined with special offset characters within brackets before an action block in the pattern section of the program. Please see the following sections for a discussion on what a comprises a valid CSS selector and Regex expression.
-
-#####4.14.A CSS Selectors
-HAWK implements a limited syntax of the standard W3 definition of CSS selectors. A CSS selector is used to find a particular element in an HTML document using the handles and operations defined below (please see the CSS and HTML language reference manuals for more). Moreover, a CSS selector pattern must be offset with @ symbols on both sides and be contained within a bracket before an action section.
-
-	[@...@]{
-		/*action*/
-	}
-
-CSS selector operations may be combined, but must follow the law of the descendent, which states that operations following other operations must operate on elements that are children (elements that are contained by parent elements) of the previously found parent element. Valid CSS selector syntax and operations are as follows (all operations adhere to the law of the descendent):
-
-* *\** : selects all elements
-* *\#id* : selects all elements with an id attribute that matches the provided string 
-	* **Example:** `#first-name` will select all elements with attribute `id=“first-name”`
-* *.class* : selects all elements with a class attribute that matches the provided string
-	* **Example**: `.first-name` will select all elements with attribute `class=“first-name”`
-* *element* : selects all elements that have the provided tag name. Please see the HTML language reference manual for a complete list of valid HTML element tags.
-	* **Example**: `p` will select for all paragraph elements
-* *element1 element2* : law of the descendent. This pattern will select for all element2’s that are child elements of element1
-	* **Example**: `div #first-name` will select for all elements with id attribute, `id=“first-name”` that are children of div elements
-* *element1 > element2* : strict law of the descendent. This pattern will select for the elements that are direction children of the parent element. In other words, these children  cannot be grandchildren (elements nested within other elements)
-* *element1 + element2* : selects the immediate child (the one child that is directly below the parent), element2, of the parent element, element1.
-* *element1 ~ element2* : selects every element, element2, that is preceded by element1
-* *[attribute]* : selects all elements with the given attribute. Example: [title] will select all elements with a title attribute
-* *[attribute op value]* : selects all elements that have an attribute with a value that evaluates the expression to true.
-	* *[attribute = value]* : selects elements that have attribute value equal to provided value.
-	* *[attribute ~= value]* : selects elements that have an attribute value that contains provided value.
-	* *[attribute |= value]* : selects elements that have an attribute value that begins with provided value.
-	* *[attribute $= value]* : selects elements that have an attribute value that ends with provided value.
-	* *[attribute \*= value]* : selects elements that have an attribute value that contains provided value.
-
-Please see CSS and HTML language reference manuals for additional explanation of each selector pattern.
-
-#####4.14.A Regex
-HAWK implements a limited version of the standard regex expression syntax of the AWK language. A regex expression is used to find a particular pattern in an text document using the operations defined below (please see the POSIX and AWK language reference manuals for more). Moreover, a regex expression pattern must be offset with / symbols on both sides and be contained within a bracket before an action section.
-
-	[/.../]{
-		/*action*/
-	}
-Regex expression operations may be combined and standard regex expression operator precedence will be assumed (see POSIX reference manual and note the order of the operators below) or order may be defined using parentheses. Below are a description of the operators implemented:
-
-* *‘c’* : represents a single character.
-* *_* : represents any character. 
-* *eof* : represents the end of file character.
-* *“string”* : represents a literal string of characters.
-* *‘a’ - ‘z’* : represents a range of characters. Must be contained within a pair of brackets.
-* *[‘b’ ‘c’]* : evaluates to true if current character matches any character provided within brackets.
-* *^* : compliments a set of characters.
-* *(pattern)* : evaluates pattern inside parentheses before patterns outsides. Parentheses suggest an order of evaluation.
-* *pattern\** : represents the kleene closure of a pattern with zero or more of the pattern present.
-* *pattern+* : represents the kleene closure of a pattern with one or more of the pattern present.
-* *pattern?* : represents a pattern that is optional.
-* *pattern1 pattern2* : represents a pattern followed by a pattern.
-* *pattern1 | pattern2* : represents either pattern1 or pattern2
-
-Please see the POSIX and AWK language reference manuals for additional explanation of each regex expression operator.
 
 ##5. Declarators
 Declarations give a specific meaning to each identifier.

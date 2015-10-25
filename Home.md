@@ -1,7 +1,74 @@
 # HAWK Language Reference Manual
 **Created By: Graham Gobieski, George Yu, Ethan Benjamin, Justin Chang, Jon Adelson**
 
-## 1. Introduction
+##0. Contents
+
+* 1 Introduction
+* 2 Lexical Convetions
+	* 2.1 Tokens
+	* 2.2 Comments
+	* 2.3 Identifiers 
+	* 2.4 Keywords
+	* 2.5 Constants
+		* 2.5.A Integer Constants
+		* 2.5.B Double Constants
+		* 2.5.C String Literals
+		* 2.5.D Table Literals
+	* Patterns
+		* 2.6.A CSS Selectors
+		* 2.5.A Regex
+* 3 Syntax Notation
+	* 3.1 Meaning of Identifiers/Variables
+	* 3.2 Storage Scope
+	* 3.3 Basic Types
+	* 3.4 Automatic Conversions
+		* 3.4.A Promotion of Integers in Mixed Arithmetic Expressions
+		* 3.4.B String Conversion in String Concatentation Expressions
+* 4 Expressions
+	* 4.1 Primary Expressions
+	* 4.2 Postfix Expressions
+		* 4.2.A Table References
+		* 4.2.B Function Calls
+	* 4.3 Unary Operators
+		* 4.3.A Unary Minus Operator
+	* 4.4 Multiplicative Operators
+	* 4.5 Additive Operators
+	* 4.6 Relational Operators
+	* 4.7 Equality Operators
+	* 4.8 Logical AND Operators
+	* 4.9 Logical OR Operators
+	* 4.10 Constant Expressions
+	* 4.11 Built-In Functions
+* 5 Declarators
+	* 5.1 Function Declarators
+* 6 Statements
+	* 6.1 Expression Statements
+	* 6.2 Assignment Statements
+	* 6.3 Compound Statements
+	* 6.4 Conditional Statements
+	* 6.5 while Statements
+	* 6.6 return Statements
+	* 6.7 Pattern Statement
+	* BEGIN Statement
+	* END Statement
+* 7 Program Structure
+	* 7.1 General Structure
+		* 7.1.A Begin Section
+		* 7.1.B Pattern Section
+		* 7.1.C End Section
+* 8 Example Programs
+	* 8.1 Sample 1: General Syntax
+	* 8.2 Sample 2: CSS Selectors
+	* 8.3 Sample 3: Regex
+* 9 References
+	* 9.1 AWK Language Reference Manual
+	* 9.2 C Language Reference Manual
+	* 9.3 CSS Reference Manual
+	* 9.4 Lua Language Reference Manual
+	* 9.5 POSIX Reference Manual
+
+
+# 1. Introduction
 
 HAWK is a programming language designed for web-scraping. The language takes its inspiration from AWK, using the same (pattern, action) model to manipulate HTML as opposed to text documents. The HAWK compiler compiles code to Java code, which is compiled to Java Bytecode, and then run on a Java Virtual Machine.
 
@@ -63,8 +130,9 @@ String literals are immutable, and thus cannot be altered. Any operations perfor
 A table literal is a comma-separated sequence delimited by curly braces. The comma-separated sequence can take two forms. 
 
 
-* A sequence of values of any type—there can be different types in this sequence. This generates a table where the values are keyed in sequential order from the integer 0 to sequence length-1. 
+* A sequence of values of any type — there can be different types in this sequence. This generates a table where the values are keyed in sequential order from the integer 0 to sequence length-1. 
 * A sequence of key-value pairs written in the form key : val. As before, values can vary within a table. Keys are restricted to integer or string types, and a table can be keyed by either integers or by strings, but not both.
+
 
 ###2.6 Patterns
 Patterns utilize valid Regex or CSS selector syntax and are defined with special offset characters within brackets before an action block in the pattern section of the program. Please see the following sections for a discussion on what a comprises a valid CSS selector and Regex expression.
@@ -156,7 +224,7 @@ Strings are a sequence of 0 or more unicode characters. They are guaranteed to o
 
 Both arithmetic types and strings are immutable, which means that their value cannot be changed once they are created. When a variable with an immutable type is assigned a new value, the old value and underlying storage are destroyed. 
 
-Tables, unlike the immutable types, are objects. This means that variables do not contain tables, but rather contain references to tables. Assigning a table to a variable results in that variable storing a reference to that table. Similarly, when tables are passed as parameters to functions or returned from functions, the respective parameters and return values are references. In each of these operations, there is no copying of internal table data, only copying of references. 
+Tables, unlike the immutable types, are objects and are mutable. This means that variables do not contain tables, but rather contain references to tables. Assigning a table to a variable results in that variable storing a reference to that table. Similarly, when tables are passed as parameters to functions or returned from functions, the respective parameters and return values are references. In each of these operations, there is no copying of internal table data, only copying of references. 
 
 HAWK uses reference counting to keep track of how many variables store references to the same table. When a table no longer has any variables referencing it, the underlying storage for the table is destroyed.  
 
@@ -199,7 +267,7 @@ Operators in postfix expressions group left to right.
 A postfix expression followed by an expression in square brackets is a postfix expression denoting a subscripted table reference. The expression in square brackets must be a table key of type int or string, the postfix expression must be a table. The whole expression is of type table, int, string, or double (the value of the value associated with the key).
 
 #### 4.2.B Function Calls
-A function call is a postfix expression (function designator) followed by parentheses containing a possibly empty, comma-separated list of assignment expressions which constitute the arguments to the function. A declaration for the function must previously exist in scope. 
+A function call is a postfix expression (function designator) followed by parentheses containing a possibly empty, comma-separated list of assignment expressions which constitute the arguments to the function. A declaration for the function must previously exist in scope. Recursive functions are permitted.
 
 The term *argument* refers to an expression passed by a function call, the term *parameter* refers to an input object or its identifier received by the function definition. 
 
@@ -217,7 +285,7 @@ Expressions with unary operators group right to left.
 
 The operand of the unary - operator must be of type int or double, and the result is the negative of its operand. An integral operand undergoes integral promotion. The type of the result is the type of the promoted operand. 
 
-### 4.6 Multiplicative Operators
+### 4.4 Multiplicative Operators
 
 The multiplicative operators \*, /, and % group left-to-right.
 
@@ -234,7 +302,7 @@ The binary * operator denotes multiplication.
 The binary / operator yields the quotient, and the % operator the remainder, of the division of the first operand by the second; if the second operand is 0, the result is undefined. Otherwise, it
 is always true that (a/b)*b + a%b is equal to a. If both operands are non-negative, then the remainder is non-negative and smaller than the divisor, if not, it is guaranteed only that the absolute value of the remainder is smaller than the absolute value of the divisor. 
 
-### 4.7 Additive Operators
+### 4.5 Additive Operators
 
 The additive operators + and - group left-to-right. If the operands have type int or double, the usual arithmetic conversions are performed. 
 
@@ -246,7 +314,7 @@ The additive operators + and - group left-to-right. If the operands have type in
 
 The result of the + operator is the sum of the operands. For strings, the sum is defined as the concatenation of the two strings.
 
-### 4.8 Relational Operators
+### 4.6 Relational Operators
 
 The relational operators group left-to-right. a<b<c is parsed as(a<b)<c, and evaluates to either 0 or 1.
 
@@ -260,7 +328,7 @@ The relational operators group left-to-right. a<b<c is parsed as(a<b)<c, and eva
 
 The operators < (less), > (greater), <= (less or equal) and >= (greater or equal) all yield 0 if the specified relation is false and 1 if it is true. The type of the result is int. The usual arithmetic conversions are performed on arithmetic operands. 
 
-### 4.9 Equality Operators
+### 4.7 Equality Operators
 
 *equality-expression:*
 
@@ -271,7 +339,7 @@ The operators < (less), > (greater), <= (less or equal) and >= (greater or equal
 The == (equal to) and the != (not equal to) operators are analogous to the relational operators except for their lower precedence. (Thus a<b == c<d is 1 whenever a<b and c<d have the
 same truth-value.) 
 
-### 4.10 Logical AND Operators
+### 4.8 Logical AND Operators
 
 *logical-AND-expression:*
 
@@ -285,7 +353,7 @@ The && operator groups left-to-right. It returns 1 if both its operands compare 
 The operands must be of type int or double, but don't have to be of the same type.
 The result is int.
 
-### 4.11 Logical OR Operators
+### 4.9 Logical OR Operators
 
 *logical-OR-expression:*
 
@@ -300,9 +368,20 @@ evaluated, including all side effects; if it is unequal to 0, the value of the e
 The operands must be of type int or double, but don't have to be of the same type.
 The result is int. 
 
-### 4.12 Constant Expressions
+### 4.10 Constant Expressions
 
 A constant expression is an expression that is just a constant. The type of the constant expression is the type of the constant, the value of the constant expression is the value of the constant.
+
+### 4.11 Built-In Functions
+HAWK includes several built-in functions that are reserved and are specially-interpreted by the compiler. These include:
+
+* `open("...")` : must be placed before the BEGIN section of the program and sets the context of the program. In other words, the function determines which file the pattern-actions will operate on. Files are automatically closed at the end of program execution.
+* `print("...")` : prints a strings to standard output.
+* `exists(table[i])` : checks to see if a table element exists. Returns 1 if so, otherwise 0.
+* `length(table)` : returns the length of a table
+* `keys(table)` : returns a table containing every key of the passed table. The returned table uses the index as a the key and the return key value as the value.
+* `children()` : takes the `this` data structure and returns a table populated with the children of the found element. Only defined in CSS selector patterns.
+* `inner_html()`: returns the inner_html corresponding to the element defined by `this`. Only defined in CSS selector patterns.
 
 ##5. Declarators
 Declarations give a specific meaning to each identifier.
@@ -454,7 +533,7 @@ This section is executed first. Functions and variables may be declared in this 
 This section is executed in the order and has one or more pattern blocks that begin with a CSS or Regex expression in brackets and are followed by an optional-empty action. The patterns must align with the syntax provided in the following pattern sections. The action will be executed after each instance of such pattern has been found in the given file. The action block should contain normal syntax previously defined. Functions may not be defined in this section nor can patterns be nested. Relevant information returned by the pattern match can be accessed using the `this` keyword data structure. See below for further information on access to this structure.
 
 #####*this*: 
-A table of relevant objects returned by the pattern. Objects may be of type string, int, double, or table and can be accessed using the index operator this[i]. Moreover the this data structure has the following standard elements:
+A table of relevant information returned by the pattern. In the case of a regex expression this is simply a table containing a single element of type string. For a CSS selector, on the other hand, this table is populated with the following keys and values:
 
 * `this["id"]`: return id of the found element
 * `this["class"]`: return the class(es) of the found element
@@ -465,8 +544,53 @@ A table of relevant objects returned by the pattern. Objects may be of type stri
 ####7.1.C End Section
 This section is executed last after all pattern sections have been executed, this section may have include new functions and variables as well as references to previously defined (in begin or pattern sections) functions and variables. New functions and variable only are visible in the end section and normal syntax previously defined should be implemented.
 
-##8. Grammar
-The following formalises the grammar of the HAWK language:
+##8. Sample Programs
+
+###8.1 Sample 1: General Syntax
+Creates a table, adds elements to this table each time a new line is encountered and prints this table. Notice that tables are mutable and how values of a table do not have to be of the same type.
+
+	BEGIN{
+		table = {1, 2, "hello", 70, 90, 100, 100.1}
+	}
+	[ ]{
+		table[length(table)] = table[length(table)-1]+10;
+	}
+	END{
+		print(table);
+	}
+###8.2 Sample 2: CSS Selectors
+Looks for a certain CSS pattern and populates a global table with a count derived from the pattern. Then it prints this table.
+
+	BEGIN{ 
+		counts = { }
+	}
+	￼￼[@ table . wikitable > tr @]{
+		state = this["title"];
+		if(exists(counts[state])){
+			counts[state] = counts[state]+1;
+		}else{
+			counts[state] = 0;
+		} 
+	}
+	END{
+		len = length(counts) - 1;
+		while(len >= 0){
+			print(”STATE: ” + state + ”, COUNT: ” + counts[state]);
+			len = len - 1;
+		}
+	￼￼￼￼}
+
+###8.3 Sample 3: Regex
+Looks for a regex expression, converts the output of the pattern to an integer and prints the integer if it satisifies a condition.
+
+	BEGIN{ }
+	[/ ['0'-'9']+ ft /]{ 
+		height = int_of_string(this);
+		if( height >= 14000 && height <=15000){
+			print("found");
+		}
+	}
+	END{ }
 
 ##9. References
 The following are helpful references that may have been previously refered to in above sections.
